@@ -1,0 +1,31 @@
+resources:
+  pipelines:
+    transformacion:
+      name: lima_delivery_transformacion
+      catalog: ${var.catalogo}
+      schema: silver
+      serverless: true
+      continuous: false
+      root_path: ../src
+      configuration:
+        lima.catalogo: ${var.catalogo}
+        lima.ruta_seguimiento: ${var.ruta_aterrizaje}seguimiento/
+      libraries:
+        - glob:
+            include: ../src/transformaciones/**
+
+  jobs:
+    seguimiento_por_archivo:
+      name: lima_delivery_seguimiento_por_archivo
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure:
+          - ${var.correo_avisos}
+      trigger:
+        pause_status: ${var.estado_disparador}
+        file_arrival:
+          url: ${var.ruta_aterrizaje}seguimiento/
+      tasks:
+        - task_key: transformacion
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.transformacion.id}

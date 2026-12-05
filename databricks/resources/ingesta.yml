@@ -1,0 +1,65 @@
+resources:
+  pipelines:
+    ingesta_sql:
+      name: lima_delivery_ingesta_sql
+      catalog: ${var.catalogo}
+      target: bronze
+      ingestion_definition:
+        ingest_from_uc_foreign_catalog: true
+        objects:
+          - table:
+              source_catalog: ${var.catalogo_federado}
+              source_schema: dbo
+              source_table: clientes
+              destination_catalog: ${var.catalogo}
+              destination_schema: bronze
+              table_configuration:
+                scd_type: SCD_TYPE_2
+                primary_keys:
+                  - cliente_id
+                query_based_connector_config:
+                  cursor_columns:
+                    - updated_at
+          - table:
+              source_catalog: ${var.catalogo_federado}
+              source_schema: dbo
+              source_table: repartidores
+              destination_catalog: ${var.catalogo}
+              destination_schema: bronze
+              table_configuration:
+                scd_type: SCD_TYPE_1
+                primary_keys:
+                  - repartidor_id
+                query_based_connector_config:
+                  cursor_columns:
+                    - updated_at
+          - table:
+              source_catalog: ${var.catalogo_federado}
+              source_schema: dbo
+              source_table: pedidos
+              destination_catalog: ${var.catalogo}
+              destination_schema: bronze
+              table_configuration:
+                scd_type: SCD_TYPE_1
+                primary_keys:
+                  - pedido_id
+                query_based_connector_config:
+                  cursor_columns:
+                    - updated_at
+
+  jobs:
+    replica_y_transformacion:
+      name: lima_delivery_replica_y_transformacion
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure:
+          - ${var.correo_avisos}
+      tasks:
+        - task_key: replica_sql
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ingesta_sql.id}
+        - task_key: transformacion
+          depends_on:
+            - task_key: replica_sql
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.transformacion.id}

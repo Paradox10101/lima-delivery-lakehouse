@@ -1,0 +1,25 @@
+bundle:
+  name: lima-delivery-lakehouse
+  engine: direct
+
+include:
+  - resources/*.yml
+
+variables:
+  catalogo:
+    description: Catálogo de Unity Catalog del proyecto
+    default: lima_delivery
+  catalogo_federado:
+    description: Catálogo federado de Lakehouse Federation sobre la base Azure SQL de pedidos
+    default: sql_pedidos_federado
+  ruta_aterrizaje:
+    description: Ruta abfss de la zona de aterrizaje en ADLS Gen2; sale de las salidas del Bicep
+  correo_avisos:
+    description: Correo que recibe los avisos de falla de los jobs
+  estado_disparador:
+    description: PAUSED o UNPAUSED para el job que corre al llegar archivos de seguimiento
+    default: PAUSED
+
+targets:
+  dev:
+    default: true
