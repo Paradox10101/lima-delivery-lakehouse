@@ -1,0 +1,3 @@
+mssql-python==1.19.0
+azure-cosmos==4.17.1
+delta-sharing==1.5.0
