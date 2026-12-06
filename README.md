@@ -42,6 +42,7 @@ Lakehouse de una empresa de delivery en Lima, construido en Azure Databricks con
 | Máscaras y filtro de filas | Sin grupos: 59 filas de 3 distritos, correo y teléfono enmascarados. Con los grupos `lectores_pii` y `analistas_lima`: 200 filas de 12 distritos, en claro |
 | OpenSharing | El cliente abierto `delta-sharing`, fuera de Azure, leyó las 12 filas de indicadores por distrito |
 | Pruebas | 29 pruebas en GitHub Actions: generador, SQL, bundle y transformaciones con Spark |
+| Costo | USD 4,02 en Azure por toda la corrida, según Cost Management; Cosmos DB y Azure SQL, en sus niveles gratuitos, no costaron nada (sección 10) |
 
 ## Contenido
 
@@ -249,7 +250,19 @@ Las funciones usan `is_member()` sobre grupos del workspace ([Microsoft Learn](h
 - El diagnóstico envía solo las categorías elegidas, no las 53 que ofrece Databricks.
 - `desplegar.py borrar-uc borrar-azure` deja la suscripción y el metastore como estaban.
 
-**Costo real de la corrida:** Azure Cost Management y la tabla `system.billing.usage` de Databricks registran el consumo con horas de retraso. Al cierre de la corrida (5 de diciembre, 23:35 UTC) ambas fuentes aún no tenían filas para este proyecto; el costo se agrega aquí cuando Azure lo publique.
+**Costo real de la corrida,** de Azure Cost Management para el grupo `rg-lima-delivery`, del 30 de noviembre al 6 de diciembre de 2026 ([captura](docs/img/15_costo.png)):
+
+| Servicio | Costo (USD) |
+|---|---|
+| Azure Databricks: SQL warehouse serverless 2,83; jobs, pipelines y Lakeflow Connect serverless 1,04 | 3,87 |
+| Azure Data Factory | 0,09 |
+| Storage (ADLS Gen2) | 0,06 |
+| Key Vault, Log Analytics, NAT Gateway y Bandwidth | menos de 0,01 |
+| Cosmos DB y Azure SQL | 0,00 (niveles gratuitos) |
+| **Total** | **4,02** |
+
+- **Lo más caro fue el SQL warehouse,** más que los pipelines: ejecutó el SQL de gobierno y de OpenSharing con la Statement Execution API, y las consultas de evidencia.
+- **Es un estimado:** en suscripciones de pago por uso, los datos de Cost Management pueden tardar hasta 72 horas en completarse y son estimados hasta que se emite la factura ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data)).
 
 ## 11. Despliegue paso a paso
 
@@ -328,7 +341,7 @@ Las 30 fallas de hora son los 20 eventos sin hora de ambos lotes, más los 10 de
 
 ### Capturas
 
-Tomadas el 5 de diciembre de 2026, antes del borrado. Están tapados la URL, la cuenta, los correos, el ID de suscripción y el nombre de la cuenta de almacenamiento.
+Tomadas el 5 de diciembre de 2026, antes del borrado; la 15, el 6 de diciembre. Están tapados la URL, la cuenta, los correos, el ID de suscripción y el nombre de la cuenta de almacenamiento.
 
 | Captura | Qué muestra |
 |---|---|
@@ -347,6 +360,7 @@ Tomadas el 5 de diciembre de 2026, antes del borrado. Están tapados la URL, la 
 | [12_grupo_recursos](docs/img/12_grupo_recursos.png) | Los 12 recursos del grupo, con Azure SQL en West US 3 |
 | [13_presupuesto](docs/img/13_presupuesto.png) | Presupuesto de USD 80 sobre el grupo de recursos |
 | [14_alertas](docs/img/14_alertas.png) | Las dos reglas de alerta por métrica, habilitadas |
+| [15_costo](docs/img/15_costo.png) | El costo del grupo de recursos en Azure Cost Management, por servicio: USD 4,02 |
 
 ## 13. Problemas encontrados y cómo se resolvieron
 
