@@ -18,6 +18,17 @@ Lakehouse de una empresa de delivery en Lima, construido en Azure Databricks con
 - **Compartir:** un socio externo lee los indicadores por distrito con OpenSharing, sin cuenta de Databricks.
 - **Operación:** todo se despliega y se borra con un script; presupuesto, alertas y registros de auditoría incluidos.
 
+<table>
+<tr>
+<td width="50%"><a href="docs/img/01_pipeline_transformacion.png"><img src="docs/img/01_pipeline_transformacion.png" alt="Pipeline de transformación de bronze a gold"></a></td>
+<td width="50%"><a href="docs/img/06_linaje.png"><img src="docs/img/06_linaje.png" alt="Linaje de Unity Catalog hasta la tabla compartida"></a></td>
+</tr>
+<tr>
+<td>El pipeline declarativo, de la zona de aterrizaje a gold</td>
+<td>El linaje en Unity Catalog, de bronze a la tabla que se comparte</td>
+</tr>
+</table>
+
 **Resultados en Azure** (desplegado y probado el 5 de diciembre de 2026; detalle en la [sección 12](#12-evidencia-de-ejecución)):
 
 | Qué se probó | Resultado |
@@ -314,6 +325,28 @@ Las 30 fallas de hora son los 20 eventos sin hora de ambos lotes, más los 10 de
 | Retirado de ambos grupos | 59 | 3 | `cl***@***` | `***-***-***` |
 
 **OpenSharing:** el cliente `delta-sharing` vio la tabla `lima_delivery_socios.gold.kpi_distrito_publico` y leyó sus 12 filas.
+
+### Capturas
+
+Tomadas el 5 de diciembre de 2026, antes del borrado. Están tapados la URL, la cuenta, los correos, el ID de suscripción y el nombre de la cuenta de almacenamiento.
+
+| Captura | Qué muestra |
+|---|---|
+| [01_pipeline_transformacion](docs/img/01_pipeline_transformacion.png) | Grafo del pipeline: Auto Loader, silver y las vistas materializadas de gold |
+| [02_calidad](docs/img/02_calidad.png) | Expectativas de `silver.seguimiento` en la corrida del último lote de fallas: 10 descartes por estado y 10 por hora |
+| [03_ingesta_lakeflow](docs/img/03_ingesta_lakeflow.png) | Pipeline de Lakeflow Connect con `clientes`, `pedidos` y `repartidores` |
+| [04_job_replica](docs/img/04_job_replica.png) | Job de réplica más transformación: 2 corridas de unos 3,5 minutos |
+| [05_catalogo](docs/img/05_catalogo.png) | Catálogo `lima_delivery` con sus schemas y el catálogo federado `sql_pedidos_federado` |
+| [06_linaje](docs/img/06_linaje.png) | Linaje de `gold.entregas_por_distrito` hasta `kpi_distrito_publico` |
+| [07_mascaras](docs/img/07_mascaras.png) | `gold.clientes_contacto` vista por un usuario sin grupos: datos enmascarados y filas filtradas |
+| [08_scd2](docs/img/08_scd2.png) | Las dos versiones de un cliente en bronze, con `__START_AT` y `__END_AT` |
+| [09a_share](docs/img/09a_share.png) | Share `lima_delivery_socios` con la tabla de indicadores |
+| [09b_destinatario](docs/img/09b_destinatario.png) | Destinatario `socio_logistica` con autenticación por token |
+| [10_disparador](docs/img/10_disparador.png) | Job gestionado por el bundle, disparador por llegada de archivos en pausa y corridas manuales (problema 6) |
+| [11_adf_monitor](docs/img/11_adf_monitor.png) | Las 5 copias de Data Factory, todas correctas |
+| [12_grupo_recursos](docs/img/12_grupo_recursos.png) | Los 12 recursos del grupo, con Azure SQL en West US 3 |
+| [13_presupuesto](docs/img/13_presupuesto.png) | Presupuesto de USD 80 sobre el grupo de recursos |
+| [14_alertas](docs/img/14_alertas.png) | Las dos reglas de alerta por métrica, habilitadas |
 
 ## 13. Problemas encontrados y cómo se resolvieron
 
