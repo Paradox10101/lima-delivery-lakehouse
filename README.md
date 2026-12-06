@@ -361,6 +361,7 @@ Tomadas el 5 de diciembre de 2026, antes del borrado. Están tapados la URL, la 
 | 7 | Diez eventos que tenían hora llegaron a bronze sin ella | Sin mapeo explícito, Data Factory toma el esquema de la primera fila. En esa carga, la primera fila tenía la hora nula y la columna salió como texto con formato regional («12/5/2026 9:17:25 PM») en lugar de fecha y hora. Auto Loader vio el cambio de tipo y apartó los valores en `_rescued_data` | Mapeo explícito con el tipo de cada columna en la actividad Copy, declarado en el Bicep. La carga siguiente, con el mismo tipo de datos, llegó con todas las horas y sin datos rescatados |
 | 8 | `is_member()` siguió en falso unos minutos después de agregar al usuario a un grupo | La membresía tarda en propagarse a la sesión del warehouse | Se repitió la consulta minutos después; la evidencia muestra los tres estados |
 | 9 | Una consulta federada falló por conexión en una corrida posterior | La base gratuita se pausa sola tras 15 minutos sin uso | `evidencia.py` reintenta cada consulta hasta tres veces, con un minuto de espera |
+| 10 | Tras borrar el grupo de recursos, el presupuesto seguía listado en la suscripción | El presupuesto se crea con alcance en el grupo y Azure no lo elimina junto con el grupo | `borrar-azure` lo borra por la API de ARM y la verificación final confirma 0 presupuestos |
 
 ## 14. Decisiones de diseño
 
@@ -419,7 +420,10 @@ python desplegar.py borrar-uc borrar-azure
   - devuelve el alcance de OpenSharing del metastore al valor que tenía.
 - `borrar-azure`:
   - borra el grupo de recursos y espera a que termine;
-  - purga el Key Vault para liberar su nombre.
+  - purga el Key Vault para liberar su nombre;
+  - borra el presupuesto, que no se elimina con el grupo de recursos (problema 10).
+
+Verificado el 5 de diciembre de 2026: la suscripción quedó sin grupos de recursos, sin bóvedas en borrado suave y sin presupuestos.
 
 ## 18. Licencias
 

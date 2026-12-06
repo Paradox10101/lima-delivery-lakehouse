@@ -27,6 +27,7 @@ APLICACION_DATABRICKS = "2ff814a6-3304-4ab8-85cb-cd0e6f879c1d"
 REGIONES_SQL_ALTERNAS = ("westus3", "centralus")
 CATEGORIAS_DATABRICKS = ("accounts", "jobs", "deltaPipelines", "Ingestion", "unityCatalog", "databrickssql", "secrets")
 CATEGORIAS_FABRICA = ("PipelineRuns", "ActivityRuns", "TriggerRuns")
+PRESUPUESTO = "presupuesto-lmdlv"
 GENERADOR = p.RAIZ / "generador"
 ESTADO = p.RAIZ / ".estado"
 
@@ -671,6 +672,13 @@ def borrar_azure(espera_s=3600):
         print(f"   Key Vault {boveda} purgado; el nombre queda libre", flush=True)
     restantes = p.correr(["az", "keyvault", "list-deleted", "--query", f"[?name=='{boveda}'].name", "--output", "tsv"]).strip()
     print(f"   bóvedas en borrado suave con ese nombre: {restantes or 'ninguna'}", flush=True)
+    suscripcion = p.correr(["az", "account", "show", "--query", "id", "--output", "tsv"]).strip()
+    presupuesto = (
+        f"https://management.azure.com/subscriptions/{suscripcion}/resourceGroups/{p.GRUPO}"
+        f"/providers/Microsoft.Consumption/budgets/{PRESUPUESTO}?api-version=2024-08-01"
+    )
+    p.correr(["az", "rest", "--method", "delete", "--url", presupuesto])
+    print(f"   presupuesto {PRESUPUESTO} borrado; no se elimina solo con el grupo de recursos", flush=True)
 
 
 PASOS = {
